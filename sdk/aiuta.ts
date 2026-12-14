@@ -1,4 +1,10 @@
-import { AiutaConfiguration, AiutaMode, AiutaSizeFitOptions, AiutaTryOnOptions } from '@lib/config'
+import {
+  AiutaConfiguration,
+  AiutaMode,
+  AiutaSizeFitOptions,
+  AiutaTryOnOptions,
+  validTryOnType,
+} from '@lib/config'
 import { createLogger, type Logger } from '@lib/logger'
 import IframeManager from './iframe'
 import MessageHandler from './handler'
@@ -90,6 +96,8 @@ export default class Aiuta {
    *     Defaults to 'general'.
    *   - `gender` - Product gender; defaults the predefined-model picker to the
    *     matching category for this try-on.
+   *   - `tryOnType` - 'flash' or 'ultra_fidelity', sent to the API as
+   *     `try_on_type`. Omitted, the API picks the type.
    * @returns Promise that resolves when try-on is initiated
    * @throws Error if this instance has been destroyed. Create a new Aiuta instance instead.
    *
@@ -106,6 +114,9 @@ export default class Aiuta {
    *
    * // Options object with the product gender
    * await aiuta.tryOn('dress-7', { mode: 'general', gender: 'female' });
+   *
+   * // A chosen try-on type
+   * await aiuta.tryOn(['top-1', 'skirt-2'], { tryOnType: 'ultra_fidelity' });
    * ```
    */
   async tryOn(productId: string | string[], options?: AiutaMode | AiutaTryOnOptions) {
@@ -139,6 +150,12 @@ export default class Aiuta {
       mode = 'general'
     }
 
+    // Likewise: an unknown try-on type is dropped, and the API picks the type
+    const tryOnType = validTryOnType(opts.tryOnType) ?? undefined
+    if (opts.tryOnType !== undefined && !tryOnType) {
+      this.logger.error(`Unknown try-on type "${opts.tryOnType}", ignoring it`)
+    }
+
     this.analytics.track({
       type: 'session',
       flow: 'tryOn',
@@ -147,7 +164,7 @@ export default class Aiuta {
     })
 
     await this.iframeManager.ensureIframe()
-    await this.messageHandler.startTryOn(productIds, mode, gender, sizeFit)
+    await this.messageHandler.startTryOn(productIds, mode, gender, sizeFit, tryOnType)
   }
 
   // Partners call from untyped JS — an incomplete sizeFit object degrades to

@@ -7,6 +7,7 @@ export type {
   AiutaUserInterface,
   AiutaFeatures,
   AiutaMode,
+  AiutaTryOnType,
   AiutaTryOnOptions,
   AiutaSizeFitOptions,
   AiutaModes,

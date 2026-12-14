@@ -13,6 +13,19 @@
 export type AiutaMode = 'general' | 'shoes'
 
 /**
+ * Try-on type sent to the API as `try_on_type`: 'flash' or 'ultra_fidelity'.
+ * Unlike the mode, it picks the backend generation, not the UI context. Omit
+ * it to let the API pick the type from the products' enabled modes.
+ */
+export type AiutaTryOnType = 'flash' | 'ultra_fidelity'
+
+const TRY_ON_TYPES: readonly string[] = ['flash', 'ultra_fidelity'] satisfies AiutaTryOnType[]
+
+/** The value when it is a known try-on type, otherwise null (absent included). */
+export const validTryOnType = (value: unknown): AiutaTryOnType | null =>
+  typeof value === 'string' && TRY_ON_TYPES.includes(value) ? (value as AiutaTryOnType) : null
+
+/**
  * Per-call options for `aiuta.tryOn`. Passed as the second argument instead of a
  * bare mode string (which is still accepted for backward compatibility).
  */
@@ -31,6 +44,11 @@ export interface AiutaTryOnOptions {
    * offers "Find your size" (the Size & Fit survey) for this product.
    */
   sizeFit?: AiutaSizeFitOptions
+  /**
+   * Try-on type sent to the API as `try_on_type` for this try-on. Omit it to
+   * let the API pick the type; an unknown value is logged and dropped.
+   */
+  tryOnType?: AiutaTryOnType
 }
 
 /**

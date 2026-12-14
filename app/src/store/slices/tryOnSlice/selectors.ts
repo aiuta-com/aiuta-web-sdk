@@ -11,3 +11,4 @@ export const tryOnModeSelector = (state: RootState) => state.tryOn.mode
 export const tryOnPreferredCategoryIdSelector = (state: RootState) =>
   state.tryOn.preferredCategoryId
 export const tryOnSizeFitOptionsSelector = (state: RootState) => state.tryOn.sizeFitOptions
+export const tryOnTypeSelector = (state: RootState) => state.tryOn.tryOnType

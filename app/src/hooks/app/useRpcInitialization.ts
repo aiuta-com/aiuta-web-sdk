@@ -8,8 +8,8 @@ import { uploadsSlice } from '@/store/slices/uploadsSlice'
 import { isAppVisibleSelector } from '@/store/slices/appSlice'
 import { useAlert, useLogger } from '@/contexts'
 import { AiutaAppRpc } from '@lib/rpc'
-import type { SizeFitRequestOptions } from '@lib/rpc'
-import type { AiutaMode } from '@lib/config'
+import type { SizeFitRequestOptions, TryOnRequestOptions } from '@lib/rpc'
+import { validTryOnType, type AiutaMode } from '@lib/config'
 import { runClearStorage } from '@/utils/debug/clearStorageRegistry'
 
 declare const __APP_VERSION__: string
@@ -69,7 +69,7 @@ export const useRpcInitialization = () => {
             tryOn: async (
               productIds: string | string[],
               mode?: AiutaMode,
-              options?: { gender?: string; sizeFit?: SizeFitRequestOptions },
+              options?: TryOnRequestOptions,
             ) => {
               try {
                 // Support both single and multi-item try-on (backward compatibility)
@@ -87,6 +87,11 @@ export const useRpcInitialization = () => {
                 // Size & Fit context → the results screen offers "Find your
                 // size". Reset likewise when the request carried none.
                 dispatch(tryOnSlice.actions.setSizeFitOptions(options?.sizeFit ?? null))
+
+                // Try-on type → try_on_type of the operation. Only a known
+                // value is kept, and it resets to null when absent, so a later
+                // request without a type lets the API pick again.
+                dispatch(tryOnSlice.actions.setTryOnType(validTryOnType(options?.tryOnType)))
 
                 // Show app when tryOn is called
                 showApp()
