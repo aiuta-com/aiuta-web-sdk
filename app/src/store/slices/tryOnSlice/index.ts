@@ -10,4 +10,5 @@ export {
   tryOnModeSelector,
   tryOnPreferredCategoryIdSelector,
   tryOnSizeFitOptionsSelector,
+  tryOnTypeSelector,
 } from './selectors'

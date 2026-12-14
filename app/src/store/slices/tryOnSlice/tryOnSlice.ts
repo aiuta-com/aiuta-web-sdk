@@ -1,5 +1,5 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
-import type { AiutaMode } from '@lib/config'
+import type { AiutaMode, AiutaTryOnType } from '@lib/config'
 import type { SizeFitRequestOptions } from '@lib/rpc'
 import type { TryOnImage } from '@/models'
 import { isNewImage } from '@/models'
@@ -25,6 +25,9 @@ export interface TryOnState {
   // request → the results screen offers "Find your size". null when the
   // request carried none.
   sizeFitOptions: SizeFitRequestOptions | null
+  // Try-on type from the tryOn request → sent to the API as try_on_type.
+  // null when the request carried none (the API then picks the type).
+  tryOnType: AiutaTryOnType | null
 }
 
 const initialState: TryOnState = {
@@ -38,6 +41,7 @@ const initialState: TryOnState = {
   mode: 'general',
   preferredCategoryId: null,
   sizeFitOptions: null,
+  tryOnType: null,
 }
 
 export const tryOnSlice = createSlice({
@@ -101,6 +105,10 @@ export const tryOnSlice = createSlice({
 
     setSizeFitOptions: (state, action: PayloadAction<SizeFitRequestOptions | null>) => {
       state.sizeFitOptions = action.payload
+    },
+
+    setTryOnType: (state, action: PayloadAction<AiutaTryOnType | null>) => {
+      state.tryOnType = action.payload
     },
 
     resetTryOnState: (state) => {

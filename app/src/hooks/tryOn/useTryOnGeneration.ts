@@ -4,7 +4,11 @@ import { useAppSelector, useAppDispatch } from '@/store/store'
 import { errorSnackbarSlice } from '@/store/slices/errorSnackbarSlice'
 import { tryOnSlice } from '@/store/slices/tryOnSlice'
 import { generationsSlice } from '@/store/slices/generationsSlice'
-import { productIdsSelector, selectedImageSelector } from '@/store/slices/tryOnSlice'
+import {
+  productIdsSelector,
+  selectedImageSelector,
+  tryOnTypeSelector,
+} from '@/store/slices/tryOnSlice'
 import { useRpc, useAlert, useLogger } from '@/contexts'
 import {
   TryOnApiService,
@@ -36,6 +40,7 @@ export const useTryOnGeneration = () => {
 
   const selectedImage = useAppSelector(selectedImageSelector)
   const productIds = useAppSelector(productIdsSelector)
+  const tryOnType = useAppSelector(tryOnTypeSelector)
   const { mutate: addGeneration } = useAddGeneration()
   const { mutate: addUpload } = useAddUpload()
   const { mutate: deleteUploadedImages } = useDeleteUploadedImages()
@@ -116,12 +121,10 @@ export const useTryOnGeneration = () => {
           return null
         }
 
-        const result = await TryOnApiService.createOperation(
-          uploadedImageId,
-          productIds,
-          auth,
+        const result = await TryOnApiService.createOperation(uploadedImageId, productIds, auth, {
           jwtToken,
-        )
+          tryOnType,
+        })
 
         if (result.operation_id) {
           return result.operation_id
@@ -134,7 +137,7 @@ export const useTryOnGeneration = () => {
         throw error
       }
     },
-    [getAuthParams, getProductIds, rpc, trackTryOnError],
+    [getAuthParams, getProductIds, rpc, tryOnType, trackTryOnError],
   )
 
   const createOperationWithoutJwt = useCallback(
@@ -145,14 +148,16 @@ export const useTryOnGeneration = () => {
       if (!auth || !productIds.length) return null
 
       try {
-        const result = await TryOnApiService.createOperation(uploadedImageId, productIds, auth)
+        const result = await TryOnApiService.createOperation(uploadedImageId, productIds, auth, {
+          tryOnType,
+        })
         return result.operation_id || null
       } catch (error: any) {
         trackTryOnError('requestOperationFailed', error.message)
         throw error
       }
     },
-    [getAuthParams, getProductIds, trackTryOnError],
+    [getAuthParams, getProductIds, tryOnType, trackTryOnError],
   )
 
   // ========================================

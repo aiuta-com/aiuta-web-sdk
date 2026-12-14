@@ -2,9 +2,10 @@ import IframeManager from './iframe'
 import AnalyticsTracker from './analytics'
 import { AiutaSdkRpc } from '@lib/rpc'
 import type { SdkApi, SdkContext } from '@lib/rpc'
-import type { AiutaConfiguration, AiutaMode } from '@lib/config'
+import type { AiutaConfiguration, AiutaMode, AiutaTryOnType } from '@lib/config'
 import type { SizeFitRequestOptions } from '@lib/rpc'
 import type { Logger } from '@lib/logger'
+import { tryOnRequestOptions } from './tryOnRequestOptions'
 
 declare const __SDK_VERSION__: string
 
@@ -16,6 +17,7 @@ type PendingOpen =
       mode: AiutaMode
       gender?: string
       sizeFit?: SizeFitRequestOptions
+      tryOnType?: AiutaTryOnType
     }
   | { kind: 'sizeFit'; productId: string; sizeFit: SizeFitRequestOptions }
 
@@ -59,8 +61,9 @@ export default class MessageHandler {
     mode: AiutaMode,
     gender?: string,
     sizeFit?: SizeFitRequestOptions,
+    tryOnType?: AiutaTryOnType,
   ) {
-    await this.open({ kind: 'tryOn', productIds, mode, gender, sizeFit })
+    await this.open({ kind: 'tryOn', productIds, mode, gender, sizeFit, tryOnType })
   }
 
   async startSizeFit(productId: string, sizeFit: SizeFitRequestOptions) {
@@ -92,8 +95,7 @@ export default class MessageHandler {
         const next = this.pendingOpen
         this.pendingOpen = undefined
         if (next.kind === 'tryOn') {
-          const options =
-            next.gender || next.sizeFit ? { gender: next.gender, sizeFit: next.sizeFit } : undefined
+          const options = tryOnRequestOptions(next)
           await this.rpc.app.tryOn(next.productIds, next.mode, options)
         } else {
           await this.rpc.app.sizeFit(next.productId, next.sizeFit)

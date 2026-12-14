@@ -4,7 +4,7 @@
  * This file contains API contracts that SDK can call on App side
  */
 
-import type { AiutaMode } from '../../config'
+import type { AiutaMode, AiutaTryOnType } from '../../config'
 
 /** Per-request options forwarded with a tryOn call (trailing optional arg). */
 export interface TryOnRequestOptions {
@@ -12,6 +12,11 @@ export interface TryOnRequestOptions {
   gender?: string
   /** Size & Fit context → the results screen offers "Find your size". */
   sizeFit?: SizeFitRequestOptions
+  /**
+   * Try-on type → sent to the API as `try_on_type`. An older app ignores it;
+   * without it the API picks the type from the products' enabled modes.
+   */
+  tryOnType?: AiutaTryOnType
 }
 
 /** Options forwarded with a sizeFit call (naiz.fit is called directly). */

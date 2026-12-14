@@ -1,4 +1,5 @@
 import type { Image, InputImage, GeneratedImage } from '@lib/models'
+import type { AiutaTryOnType } from '@lib/config'
 
 export type { Image, InputImage, GeneratedImage }
 
@@ -88,6 +89,20 @@ export interface PredefinedModelsResponse {
   notModified: boolean
 }
 
+/**
+ * Body of POST /sku_try_on_operations. try_on_type is sent only when a type is
+ * set; without it the API picks the type from the products' enabled modes.
+ */
+export const operationRequestBody = (
+  uploadedImageId: string,
+  productIds: string[],
+  tryOnType?: AiutaTryOnType | null,
+) => ({
+  uploaded_image_id: uploadedImageId,
+  sku_ids: productIds,
+  ...(tryOnType ? { try_on_type: tryOnType } : {}),
+})
+
 export class TryOnApiService {
   private static readonly BASE_URL = __TRY_ON_API_URL__
 
@@ -130,12 +145,9 @@ export class TryOnApiService {
     uploadedImageId: string,
     productIds: string[],
     auth: ApiAuthParams,
-    jwtToken?: string,
+    { jwtToken, tryOnType }: { jwtToken?: string; tryOnType?: AiutaTryOnType | null } = {},
   ): Promise<OperationResponse> {
-    const body = {
-      uploaded_image_id: uploadedImageId,
-      sku_ids: productIds,
-    }
+    const body = operationRequestBody(uploadedImageId, productIds, tryOnType)
 
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
